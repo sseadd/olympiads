@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f7f7f5">
+<meta name="description" content="Личный план олимпиад, хакатонов и конкурсов: даты, этапы, результаты и заметки.">
 <title>План олимпиад — Степан · Сезон 2026/2027</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2318181b'/%3E%3Cpath d='m4.5 8.5 2.5 2.5 5-6' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -67,6 +68,12 @@
   .progress-track{height:6px;border-radius:999px;background:var(--chip);overflow:hidden}
   .progress-fill{height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .6s var(--ease)}
 
+  /* итоги сезона */
+  .hero-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .stat-chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--text2)}
+  .stat-chip.win{background:var(--amber-bg);color:var(--amber)}
+  .stat-chip.prize{background:var(--green-bg);color:var(--green)}
+
   /* секции */
   .section{margin-top:30px}
   .section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -78,7 +85,6 @@
   /* карточка олимпиады */
   .olymp{padding:20px 22px}
   .olymp.done{opacity:.65}
-  /* grid-шапка: чекбокс | заголовок, бейдж под заголовком слева — на всех ширинах */
   .o-head{display:grid;grid-template-columns:auto minmax(0,1fr);
     grid-template-areas:"check title" ". badge";
     column-gap:12px;row-gap:8px;align-items:start}
@@ -93,7 +99,6 @@
   .datechip{display:inline-flex;align-items:flex-start;gap:6px;max-width:100%;background:var(--chip);border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--text2)}
   .datechip svg{width:13px;height:13px;flex:none;margin-top:3px;color:var(--muted)}
   .org{font-size:12.5px;color:var(--muted)}
-  /* описание абзацами */
   .o-desc{margin:10px 0 0;font-size:13.5px;line-height:1.65;color:var(--text2);overflow-wrap:break-word}
   .o-desc p{margin:0}
   .o-desc p + p{margin-top:8px}
@@ -101,12 +106,52 @@
   .code{background:var(--chip);border-radius:6px;padding:1px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--text);white-space:nowrap}
   .o-foot{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
   .footnote{margin:0;flex:1 1 220px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .foot-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-  /* живой индикатор на карточке (вставляется из JS) */
+  /* этапы одной олимпиады */
+  .stages{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .stages::-webkit-scrollbar{display:none}
+  .stages ol{display:flex;list-style:none;margin:0;padding:0;min-width:max-content}
+  .stage{position:relative;display:flex;flex-direction:column;gap:3px;min-width:96px;padding:0 16px 0 0}
+  .stage::before{content:"";position:absolute;top:5px;left:6px;right:0;height:1.5px;background:var(--line)}
+  .stage:last-child::before{display:none}
+  .stage-dot{position:relative;z-index:1;width:11px;height:11px;border-radius:50%;background:var(--card);border:1.5px solid #cfcdc7;box-sizing:border-box}
+  .stage.done .stage-dot{background:var(--accent);border-color:var(--accent)}
+  .stage.done::before{background:#cfcdc7}
+  .stage.live .stage-dot{background:var(--green);border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+  .stage.next .stage-dot{border:2px solid var(--accent)}
+  .stage-name{font-size:11.5px;font-weight:600;color:var(--text2);white-space:nowrap}
+  .stage.current .stage-name{color:var(--text)}
+  .stage.live .stage-name{color:var(--green)}
+  .stage-date{font-size:11px;color:var(--muted);white-space:nowrap}
+  .stage.live .stage-date{color:var(--green)}
+
+  /* результат */
+  .result{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--chip)}
+  .result > svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--muted)}
+  .result.win{background:var(--amber-bg);border-color:#f0dfb8}
+  .result.win > svg{color:var(--amber)}
+  .result.prize{background:var(--green-bg);border-color:#cdeed9}
+  .result.prize > svg{color:var(--green)}
+  .result.part{background:var(--blue-bg);border-color:#dbe7ff}
+  .result.part > svg{color:var(--blue)}
+  .result-body{min-width:0}
+  .result-title{font-size:13px;font-weight:600;line-height:1.4}
+  .result-meta{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5}
+  .result-meta a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  .result-row + .result-row{margin-top:6px;padding-top:6px;border-top:1px solid rgba(20,20,19,.07)}
+  .result-subject{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:1px}
+
+  /* личная заметка */
+  .note{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:2px 0 2px 12px;border-left:2px solid #d8d6d0}
+  .note > svg{width:14px;height:14px;flex:none;margin-top:3px;color:var(--muted)}
+  .note-label{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note p{margin:0;font-size:13px;line-height:1.55;color:var(--text2)}
+
+  /* живой индикатор на карточке */
   .live-now{display:inline-flex;align-items:center;gap:6px;background:var(--green-bg);color:var(--green);font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
   .live-now .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.6s ease-in-out infinite}
   @keyframes blink{50%{opacity:.3}}
-  /* отметка «пройдено» — появляется, когда этап отмечен (в т.ч. автоматически) */
   .done-now{display:inline-flex;align-items:center;background:var(--chip);color:var(--muted);font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
 
   /* кнопки-ссылки */
@@ -133,23 +178,40 @@
   .subtask.done .st-label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
   .st-meta{font-size:12px;color:var(--muted);margin-top:1px}
 
+  /* архив */
+  .archive summary{list-style:none;cursor:pointer;user-select:none}
+  .archive summary::-webkit-details-marker{display:none}
+  .archive .section-head{margin-bottom:0}
+  .archive[open] .section-head{margin-bottom:12px}
+  .archive-hint{margin-left:auto;font-size:12px;color:var(--muted)}
+  .archive[open] .archive-hint{display:none}
+  .archive-chevron{width:16px;height:16px;color:var(--muted);transition:transform .25s var(--ease);flex:none}
+  .archive[open] .archive-chevron{transform:rotate(180deg)}
+
   /* резерв */
   .reserve{padding:4px 22px}
   .r-row{display:grid;grid-template-columns:176px minmax(0,1fr) auto;gap:6px 20px;align-items:start;padding:16px 0}
   .r-row + .r-row{border-top:1px solid var(--line)}
+  .r-when{min-width:0}
   .r-date{font-size:13.5px;font-weight:600;line-height:1.4}
   .r-note{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
   .r-name{font-size:14px;font-weight:600;line-height:1.4}
   .r-desc{font-size:12.5px;color:var(--text2);margin-top:4px;line-height:1.55}
   .r-links{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .deadline-chip{display:inline-flex;align-items:center;margin-top:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--blue-bg);color:var(--blue);white-space:nowrap}
+  .deadline-chip.soon{background:var(--amber-bg);color:var(--amber)}
+  .deadline-chip.closed{background:var(--chip);color:var(--muted)}
+  .r-row.closed{opacity:.6}
+  .r-row.closed .r-name{text-decoration:line-through;text-decoration-color:var(--muted)}
+  .empty{padding:18px 20px;font-size:13px;color:var(--muted)}
 
   /* подвал */
   .foot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:26px;font-size:12px;color:var(--muted)}
   .reset{background:none;border:none;padding:4px 0;font:inherit;color:var(--muted);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;touch-action:manipulation}
-  .check:focus-visible,.btn:focus-visible,.reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .check:focus-visible,.btn:focus-visible,.reset:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .noscript{margin:0 0 14px;font-size:12.5px;color:var(--amber);background:var(--amber-bg);border-radius:10px;padding:8px 12px}
 
-  /* hover — только там, где есть мышь: на тач-экранах не залипает после тапа */
+  /* hover — только там, где есть мышь */
   @media (hover:hover) and (pointer:fine){
     .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(20,20,19,.07),0 2px 6px rgba(20,20,19,.04)}
     .check:hover{border-color:var(--accent)}
@@ -169,10 +231,13 @@
     .olymp{padding:16px}
     .o-foot{flex-direction:column;align-items:stretch;gap:12px}
     .o-foot .btn{justify-content:center}
+    .foot-links{width:100%}
     .footnote{flex:auto}
     .reserve{padding:2px 16px}
     .r-row{grid-template-columns:1fr;gap:8px;padding:14px 0}
     .r-links{flex-direction:row;flex-wrap:wrap;align-items:flex-start;margin-top:2px}
+    .archive-hint{display:none}
+    .stage{min-width:88px}
   }
   @media (max-width:420px){
     .btn{font-size:12.5px}
@@ -203,7 +268,6 @@
 </head>
 <body>
 <div class="page">
-
   <noscript><p class="noscript">Включи JavaScript, чтобы работали обратный отсчёт, прогресс и сохранение отметок.</p></noscript>
 
   <!-- ===== Шапка ===== -->
@@ -211,10 +275,11 @@
     <div class="hero-left">
       <span class="overline">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2.5"/><path d="M2 6.5h12M5.5 1.75v2.5M10.5 1.75v2.5"/></svg>
-        Уфа (UTC+5) · Сезон 2026/2027
+        Уфа (UTC+5) · Сезон <span id="seasonLabel">2026/2027</span>
       </span>
       <h1>План олимпиад — Степан</h1>
       <p class="hero-sub">Физика · Математика · Информатика · Информационная безопасность</p>
+      <div class="hero-stats" id="heroStats" hidden></div>
     </div>
     <div class="hero-right">
       <div class="live-pill" id="livePill">
@@ -230,662 +295,52 @@
       <div class="live-also" id="cdAlso" hidden></div>
       <div class="progress">
         <div class="progress-meta">
-          <span id="progressLabel">Выполнено: 1 из 7</span>
+          <span id="progressLabel">Пройдено: 1 из 7</span>
           <span class="progress-pct" id="progressPct">14%</span>
         </div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14" aria-label="Прогресс сезона"><div class="progress-fill" id="progressFill"></div></div>
       </div>
     </div>
   </header>
 
-  <!-- ===== Секция 1: активные олимпиады ===== -->
+  <!-- ===== Активные олимпиады ===== -->
   <section class="section">
     <div class="section-head reveal" style="--i:1">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4.3 1.2 1.2L5.7 3"/><path d="M8.5 4.25H14"/><path d="m2 10.8 1.2 1.2 2.5-2.5"/><path d="M8.5 10.75H14"/></svg>
       <h2>Активные олимпиады</h2>
-      <span class="count-chip">7 в работе</span>
+      <span class="count-chip" id="activeCount">…</span>
     </div>
-
-    <div class="cards">
-
-      <!-- Карточка 1: Кубок Гагарина — математика (уже написана: галочка стоит сразу) -->
-      <article class="card olymp reveal done" style="--i:2">
-        <div class="o-head">
-          <button class="check on" type="button" role="checkbox" aria-checked="true" data-check="gagarin-math" aria-label="Отметить выполненным: Кубок Гагарина, математика, школьный этап">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">Кубок Гагарина — Математика (школьный этап)</h3>
-          <span class="badge blue">Заявлен от школы</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>
-            3 декабря 2026 (чт) · Очно от школы
-          </span>
-          <span class="org">Республиканская олимпиада школьников · Кубок им. Ю.А. Гагарина</span>
-        </div>
-        <div class="o-desc">
-          <p>Школьный этап республиканской олимпиады школьников на Кубок имени Ю.А. Гагарина. Математика проводится для 2–8 классов — пишешь в параллели <strong>8 класса</strong>.</p>
-          <p>Этап очный, от школы. Точное время начала и кабинет уточни у учителя заранее.</p>
-        </div>
-        <div class="o-foot">
-          <p class="footnote">Муниципальный этап: 18 янв – 5 фев 2027 · Республиканский: 10 мар – 12 апр 2027</p>
-          <a class="btn" href="https://kubok-gagarina.ru/view.php?page=materials" target="_blank" rel="noopener noreferrer">Материалы для подготовки
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Карточка 2: PROD -->
-      <article class="card olymp reveal" style="--i:3">
-        <div class="o-head">
-          <button class="check" type="button" role="checkbox" aria-checked="false" data-check="prod" aria-label="Отметить выполненным: PROD, 1-й отборочный этап">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">Олимпиада PROD — 1-й отборочный этап</h3>
-          <span class="badge green">Зарегистрирован ✓</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>
-            4 – 7 декабря 2026 · 120 минут в любое окно
-          </span>
-          <span class="org">Т-Банк · Центральный университет · НИУ ВШЭ</span>
-        </div>
-        <div class="o-desc">
-          <p>Онлайн-тест и задачи по основам информатики и программирования. Проходить <strong>строго с компьютера или ноутбука</strong> — таймер 120 минут запускается с момента нажатия «Начать».</p>
-          <p>Персональная ссылка придёт <strong>утром 4 декабря</strong> на Gmail с адреса <span class="code">prod@emails.centraluniversity.ru</span>. Не видно во «Входящих» — проверь папку «Спам».</p>
-          <p>Поддержка в Telegram: <span class="code">@t_prod_bot</span>.</p>
-        </div>
-        <div class="o-foot">
-          <p class="footnote">2-й этап (кейс): 12–22 янв · Защита: 6–7 фев · Финал: 19 фев – 16 мар</p>
-          <a class="btn" href="https://prodcontest.com/" target="_blank" rel="noopener noreferrer">Сайт и демоверсия
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Карточка 3: Технокубок -->
-      <article class="card olymp reveal" style="--i:4">
-        <div class="o-head">
-          <button class="check" type="button" role="checkbox" aria-checked="false" data-check="technocup" aria-label="Отметить выполненным: Технокубок, 2-й отборочный раунд">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">Технокубок — 2-й отборочный раунд</h3>
-          <span class="badge green">Участник ✓</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>
-            6 декабря 2026 (вс), 12:05 – 15:05 (Уфа · 3 часа)
-          </span>
-          <span class="org">VK · МФТИ · МГТУ им. Н.Э. Баумана (Перечень РСОШ)</span>
-        </div>
-        <div class="o-desc">
-          <p>3-часовой алгоритмический контест по программированию с автоматической проверкой на тестах (Python, C++, JS). Старт фиксированный для всех — <strong>12:05 по Уфе</strong>.</p>
-          <p>В зачёт идёт <strong>лучший из двух отборочных раундов</strong>, поэтому этот раунд даёт полноценный шанс пройти дальше.</p>
-        </div>
-        <div class="o-foot">
-          <p class="footnote">Очный отбор: 30 янв · Финал: 12–14 мар</p>
-          <a class="btn" href="https://cups.online/" target="_blank" rel="noopener noreferrer">Открыть All Cups
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Карточка 4: Кубок Гагарина — информатика -->
-      <article class="card olymp reveal" style="--i:5">
-        <div class="o-head">
-          <button class="check" type="button" role="checkbox" aria-checked="false" data-check="gagarin-inf" aria-label="Отметить выполненным: Кубок Гагарина, информатика, школьный этап">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">Кубок Гагарина — Информатика (школьный этап)</h3>
-          <span class="badge blue">Заявлен от школы</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>
-            8 декабря 2026 (вт) · Очно от школы
-          </span>
-          <span class="org">Республиканская олимпиада школьников · Кубок им. Ю.А. Гагарина</span>
-        </div>
-        <div class="o-desc">
-          <p>Школьный этап республиканской олимпиады школьников на Кубок имени Ю.А. Гагарина. Информатика проводится для 2–8 классов — пишешь в параллели <strong>8 класса</strong>.</p>
-          <p>Этап очный, от школы. Точное время начала и кабинет уточни у учителя заранее. На официальном сайте есть сборники заданий прошлых лет с ответами — удобно прорешать перед этапом.</p>
-        </div>
-        <div class="o-foot">
-          <p class="footnote">Муниципальный этап: 18 янв – 5 фев 2027 · Республиканский: 10 мар – 12 апр 2027</p>
-          <a class="btn" href="https://kubok-gagarina.ru/view.php?page=materials" target="_blank" rel="noopener noreferrer">Материалы для подготовки
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Карточка 5: ВсОШ, ИБ -->
-      <article class="card olymp reveal" style="--i:6">
-        <div class="o-head">
-          <button class="check" type="button" role="checkbox" aria-checked="false" data-check="vsosh-ib" aria-label="Отметить выполненным: ВсОШ, муниципальный этап по информационной безопасности">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">ВсОШ (Муниципальный этап) — Информационная безопасность</h3>
-          <span class="badge blue">Заявлен от школы</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.75 13.25 3.7v3.8c0 3.4-2.15 5.6-5.25 6.75C4.9 13.1 2.75 10.9 2.75 7.5V3.7Z"/><path d="m5.9 7.9 1.5 1.5 2.7-3"/></svg>
-            11 декабря 2026 (пт) · Очно от школы
-          </span>
-          <span class="org">Информатика · Профиль ИБ (Task-based CTF)</span>
-        </div>
-        <div class="o-desc">
-          <p>Очный этап в формате <strong>Task-based CTF</strong>.</p>
-          <p><strong>Web-уязвимости</strong>: HTTP, заголовки, cookies, исходный код, базовые инъекции. <strong>Криптография и кодировки</strong>: Base64, Hex, XOR, классические шифры.</p>
-          <p><strong>Стеганография</strong> и метаданные файлов, <strong>форензика</strong> и быстрые скрипты на Python.</p>
-        </div>
-        <div class="o-foot">
-          <p class="footnote">Уточнить точное время начала и площадку в школе заранее</p>
-          <a class="btn" href="https://education.tbank.ru/school/generation/infosec/" target="_blank" rel="noopener noreferrer">Онлайн-сборы Т-Поколения по ИБ
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Карточка 6: Кубок Гагарина — физика -->
-      <article class="card olymp reveal" style="--i:7">
-        <div class="o-head">
-          <button class="check" type="button" role="checkbox" aria-checked="false" data-check="gagarin-phys" aria-label="Отметить выполненным: Кубок Гагарина, физика, школьный этап">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">Кубок Гагарина — Физика (школьный этап)</h3>
-          <span class="badge blue">Заявлен от школы</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>
-            17 декабря 2026 (чт) · Очно от школы
-          </span>
-          <span class="org">Республиканская олимпиада школьников · Кубок им. Ю.А. Гагарина</span>
-        </div>
-        <div class="o-desc">
-          <p>Школьный этап республиканской олимпиады школьников на Кубок имени Ю.А. Гагарина. Физика проводится для 7–8 классов — пишешь в параллели <strong>8 класса</strong>.</p>
-          <p>Этап очный, от школы. Точное время начала и кабинет уточни у учителя заранее.</p>
-        </div>
-        <div class="o-foot">
-          <p class="footnote">Муниципальный этап: 18 янв – 5 фев 2027 · Республиканский: 10 мар – 12 апр 2027</p>
-          <a class="btn" href="https://kubok-gagarina.ru/view.php?page=materials" target="_blank" rel="noopener noreferrer">Материалы для подготовки
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Карточка 7: Изумруд -->
-      <article class="card olymp reveal" style="--i:8">
-        <div class="o-head">
-          <button class="check" type="button" role="checkbox" aria-checked="false" data-check="izumrud" aria-label="Отметить выполненным: Изумруд, отборочный этап">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-          </button>
-          <h3 class="o-title">Олимпиада «Изумруд» — Отборочный этап (8 класс)</h3>
-          <span class="badge amber">Камера + экран</span>
-        </div>
-        <div class="o-meta">
-          <span class="datechip">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>
-            До 19 января 2027, 23:59 (Уфа) · С прокторингом
-          </span>
-          <span class="org">УрФУ · Перечень РСОШ (III уровень)</span>
-        </div>
-        <div class="o-desc">
-          <p>Тесты уже назначены в личном кабинете УрФУ — проходить можно в любой день до 19 января.</p>
-          <p><strong>Обязательный прокторинг</strong>: веб-камера, микрофон и запись экрана. Нужна тихая комната без посторонних.</p>
-          <p>Важно: если перешёл в 9 класс — <strong>обязательно обновить параллель</strong> в настройках профиля ЛК до старта тестов.</p>
-        </div>
-
-        <div class="subtasks">
-          <div class="subtask">
-            <button class="check check-sm" type="button" role="checkbox" aria-checked="false" data-check="izumrud-math" aria-label="Отметить выполненным: Математика (8 класс)">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-            </button>
-            <div class="st-text">
-              <div class="st-label">Математика (8 класс)</div>
-              <div class="st-meta">Средний балл: 28 · Медиана: 20</div>
-            </div>
-          </div>
-          <div class="subtask">
-            <button class="check check-sm" type="button" role="checkbox" aria-checked="false" data-check="izumrud-inf" aria-label="Отметить выполненным: Информатика (8 класс)">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-            </button>
-            <div class="st-text">
-              <div class="st-label">Информатика (8 класс)</div>
-              <div class="st-meta">Средний балл: 43 · Медиана: 45</div>
-            </div>
-          </div>
-          <div class="subtask">
-            <button class="check check-sm" type="button" role="checkbox" aria-checked="false" data-check="izumrud-phys" aria-label="Отметить выполненным: Физика (8 класс)">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>
-            </button>
-            <div class="st-text">
-              <div class="st-label">Физика (8 класс)</div>
-              <div class="st-meta">Средний балл: 44 · Медиана: 44</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="o-foot">
-          <p class="footnote">Заключительный этап: 30 янв – 2 фев 2027</p>
-          <a class="btn" href="https://dovuz.urfu.ru/olymps/izumrud/start-stage" target="_blank" rel="noopener noreferrer">Личный кабинет УрФУ
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </article>
-
-    </div>
+    <div class="cards" id="activeCards"></div>
   </section>
 
-  <!-- ===== Секция 2: резерв ===== -->
+  <!-- ===== Прошло и результаты ===== -->
+  <section class="section" id="archiveSection" hidden>
+    <details class="archive">
+      <summary class="section-head archive-summary reveal" style="--i:2">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11v9h-11z"/><path d="M2.5 7.5h11M6 2.5v2M10 2.5v2"/></svg>
+        <h2>Прошло и результаты</h2>
+        <span class="count-chip" id="archiveCount">0 этапов</span>
+        <span class="archive-hint">развернуть</span>
+        <svg class="archive-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </summary>
+      <div class="cards" id="archiveCards"></div>
+    </details>
+  </section>
+
+  <!-- ===== Резерв ===== -->
   <section class="section">
-    <div class="section-head reveal" style="--i:9">
+    <div class="section-head reveal" style="--i:3">
       <h2>Резерв: до какого числа открыта регистрация</h2>
     </div>
-
-    <div class="card reserve reveal" style="--i:10">
-
-      <div class="r-row">
-        <div class="r-when">
-          <div class="r-date">До 21 декабря 2026</div>
-          <div class="r-note">регистрация и онлайн-отбор</div>
-        </div>
-        <div class="r-main">
-          <div class="r-name">Олимпиада «Росатом» (НИЯУ МИФИ)</div>
-          <div class="r-desc">Физика и математика · I уровень РСОШ · Пишется онлайн в любой день до 21 декабря, очный финал в Уфе (6 февраля — физика, 7 февраля — математика).</div>
-        </div>
-        <div class="r-links">
-          <a class="btn" href="https://org.mephi.ru/" target="_blank" rel="noopener noreferrer">Личный кабинет МИФИ
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-          <a class="btn" href="https://olymp.mephi.ru/rosatom/about" target="_blank" rel="noopener noreferrer">Официальная страница
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </div>
-
-      <div class="r-row">
-        <div class="r-when">
-          <div class="r-date">До 12 января 2027</div>
-          <div class="r-note">регистрация и онлайн-отбор</div>
-        </div>
-        <div class="r-main">
-          <div class="r-name">Олимпиада «Бельчонок» (СФУ)</div>
-          <div class="r-desc">Физика, математика и информатика · Перечень РСОШ · Финал 7 февраля (физика, математика) и 14 февраля (информатика).</div>
-        </div>
-        <div class="r-links">
-          <a class="btn" href="https://dovuz.sfu.ru/reg/" target="_blank" rel="noopener noreferrer">Регистрация
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </div>
-
-      <div class="r-row">
-        <div class="r-when">
-          <div class="r-date">Декабрь 2026 – середина января 2027</div>
-          <div class="r-note">регистрация и онлайн-туры</div>
-        </div>
-        <div class="r-main">
-          <div class="r-name">Открытая олимпиада школьников ИТМО</div>
-          <div class="r-desc">Физика, математика и информатика · I–III уровни РСОШ · После регистрации доступ к отборочным турам открывается в личном кабинете.</div>
-        </div>
-        <div class="r-links">
-          <a class="btn" href="https://olymp.itmo.ru/register" target="_blank" rel="noopener noreferrer">Регистрация
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </div>
-
-      <div class="r-row">
-        <div class="r-when">
-          <div class="r-date">До 6 января 2027</div>
-          <div class="r-note">отборочные туры: 19 декабря 2026 и 6 января 2027</div>
-        </div>
-        <div class="r-main">
-          <div class="r-name">МОШ по информатике (8 класс)</div>
-          <div class="r-desc">Перечень РСОШ, I уровень · Финал для 8 класса пройдёт 14 февраля 2027 (для 10–11 классов отборы 14 и 28 февраля, финал 28 марта).</div>
-        </div>
-        <div class="r-links">
-          <a class="btn" href="https://mos-inf.olimpiada.ru/" target="_blank" rel="noopener noreferrer">Портал МОШ по информатике
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </div>
-
-      <div class="r-row">
-        <div class="r-when">
-          <div class="r-date">Ноябрь – Декабрь 2026</div>
-          <div class="r-note">проверить старый личный кабинет</div>
-        </div>
-        <div class="r-main">
-          <div class="r-name">Олимпиада «Высшая проба» (НИУ ВШЭ)</div>
-          <div class="r-desc">Физика, математика, информатика · Перечень РСОШ, I уровень · Проверить статус летней заявки и расписание отборочных онлайн-туров в личном кабинете ВШЭ.</div>
-        </div>
-        <div class="r-links">
-          <a class="btn" href="https://olymp.hse.ru/mmo/" target="_blank" rel="noopener noreferrer">Портал олимпиады ВШЭ
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </div>
-
-      <div class="r-row">
-        <div class="r-when">
-          <div class="r-date">Январь 2027</div>
-          <div class="r-note">заочный отборочный тур</div>
-        </div>
-        <div class="r-main">
-          <div class="r-name">Московская математическая олимпиада (ММО)</div>
-          <div class="r-desc">Перечень РСОШ, I уровень · Заочный отбор в январе 2027, заключительный этап — 14 марта 2027.</div>
-        </div>
-        <div class="r-links">
-          <a class="btn" href="https://mos.olimpiada.ru/" target="_blank" rel="noopener noreferrer">Портал МОШ
-            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-          </a>
-        </div>
-      </div>
-
-    </div>
+    <div class="card reserve reveal" style="--i:4" id="deadlineList"></div>
   </section>
 
-  <footer class="foot reveal" style="--i:11">
-    <span>Все даты и время — Уфа (UTC+5) · Отметки хранятся локально в этом браузере</span>
+  <footer class="foot reveal" style="--i:5">
+    <span>Все даты — Уфа (UTC+5) · Обновлено <span id="updatedLabel">…</span> · Отметки — в этом браузере · Данные и заметки — в data.js</span>
     <button class="reset" type="button" id="resetBtn">Сбросить отметки</button>
   </footer>
-
 </div>
-
-<script>
-(() => {
-  'use strict';
-
-  /* ---------- Хранилище отметок (localStorage) ---------- */
-  const STORE_KEY = 'stepan-olymp-tracker-2026-2027';
-  const MAIN_KEYS = ['gagarin-math', 'prod', 'technocup', 'gagarin-inf', 'vsosh-ib', 'gagarin-phys', 'izumrud'];
-
-  /* Этапы, которые уже написаны по факту — галочка стоит сразу, карточка серая.
-     Ручное снятие галочки имеет приоритет и сохраняется. */
-  const PASSED = ['gagarin-math'];
-
-  let state = {};
-  try { state = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { state = {}; }
-  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
-
-  const checks = [...document.querySelectorAll('[data-check]')];
-  const label = document.getElementById('progressLabel');
-  const pct = document.getElementById('progressPct');
-  const fill = document.getElementById('progressFill');
-
-  /* ---------- События сезона: у каждого есть НАЧАЛО и КОНЕЦ (Уфа, +05:00) ----------
-     Состояния: before (ждём старта) → live (идёт/окно открыто) → past (прошло).
-     Школьные этапы (Гагарин, ВсОШ): 09:00 — ориентир, точное время уточняется в школе.
-     Изумруд — особый тип deadline: окно уже открыто, считаем только до дедлайна. */
-  const EVENTS = [
-    { key: 'gagarin-math',
-      start: Date.parse('2026-12-03T09:00:00+05:00'),
-      end:   Date.parse('2026-12-04T00:00:00+05:00'),
-      before: 'До Кубка Гагарина · математика', live: 'Гагарин · математика — сегодня',
-      liveValue: 'очно от школы',
-      short: 'Гагарин · математика — сегодня', chip: 'сегодня',
-      hint: 'Кубок Гагарина · математика, школьный этап · 3 декабря 2026 (Уфа). 09:00 — ориентир, точное время уточни в школе.',
-      liveHint: 'Школьный этап по математике сегодня. Время и кабинет уточни у учителя.' },
-    { key: 'prod',
-      start: Date.parse('2026-12-04T09:00:00+05:00'),
-      end:   Date.parse('2026-12-08T00:00:00+05:00'),   // окно 4–7 декабря включительно
-      before: 'До старта PROD', live: 'PROD · окно открыто',
-      short: 'PROD — окно до 7 дек', chip: 'окно открыто',
-      hint: 'PROD · окно 4–7 декабря 2026, старт 4 дек в 09:00 (Уфа, UTC+5)',
-      liveHint: 'Окно PROD закроется 7 декабря в 23:59 (Уфа). Таймер 120 минут — с момента «Начать».' },
-    { key: 'technocup',
-      start: Date.parse('2026-12-06T12:05:00+05:00'),
-      end:   Date.parse('2026-12-06T15:05:00+05:00'),
-      before: 'До Технокубка', live: 'Технокубок идёт',
-      short: 'Технокубок — до 15:05', chip: 'идёт сейчас',
-      hint: 'Технокубок · 6 декабря 2026, 12:05–15:05 (Уфа, UTC+5)',
-      liveHint: 'Раунд закончится в 15:05 (Уфа). Отсчёт — до конца раунда.' },
-    { key: 'gagarin-inf',
-      start: Date.parse('2026-12-08T09:00:00+05:00'),
-      end:   Date.parse('2026-12-09T00:00:00+05:00'),
-      before: 'До Кубка Гагарина · информатика', live: 'Гагарин · информатика — сегодня',
-      liveValue: 'очно от школы',
-      short: 'Гагарин · информатика — сегодня', chip: 'сегодня',
-      hint: 'Кубок Гагарина · информатика, школьный этап · 8 декабря 2026 (Уфа). 09:00 — ориентир, точное время уточни в школе.',
-      liveHint: 'Школьный этап по информатике сегодня. Время и кабинет уточни у учителя.' },
-    { key: 'vsosh-ib',
-      start: Date.parse('2026-12-11T09:00:00+05:00'),
-      end:   Date.parse('2026-12-12T00:00:00+05:00'),   // весь день 11 декабря
-      before: 'До МЭ ВсОШ по ИБ', live: 'МЭ ВсОШ по ИБ — сегодня',
-      liveValue: 'очно от школы',
-      short: 'ВсОШ по ИБ — сегодня очно', chip: 'сегодня',
-      hint: 'МЭ ВсОШ по ИБ · 11 декабря 2026 (Уфа). 09:00 — ориентир, точное время уточни в школе.',
-      liveHint: 'Очный этап сегодня. Точное время и площадку уточни в школе.' },
-    { key: 'gagarin-phys',
-      start: Date.parse('2026-12-17T09:00:00+05:00'),
-      end:   Date.parse('2026-12-18T00:00:00+05:00'),
-      before: 'До Кубка Гагарина · физика', live: 'Гагарин · физика — сегодня',
-      liveValue: 'очно от школы',
-      short: 'Гагарин · физика — сегодня', chip: 'сегодня',
-      hint: 'Кубок Гагарина · физика, школьный этап · 17 декабря 2026 (Уфа). 09:00 — ориентир, точное время уточни в школе.',
-      liveHint: 'Школьный этап по физике сегодня. Время и кабинет уточни у учителя.' },
-    { key: 'izumrud', deadline: true,
-      end: Date.parse('2027-01-19T23:59:00+05:00'),
-      before: 'До дедлайна Изумруда',
-      hint: '«Изумруд» · тесты в ЛК УрФУ до 19 января 2027, 23:59 (Уфа, UTC+5)' }
-  ];
-
-  const EV = {};
-  EVENTS.forEach(ev => { EV[ev.key] = ev; });
-
-  /* Эффективное состояние галочки:
-     1) ручная отметка пользователя (если она есть) — всегда приоритет;
-     2) этап из списка PASSED — уже написан;
-     3) окно/этап закрылся по времени — автоматически считаем пройденным. */
-  function isOn(key) {
-    if (Object.prototype.hasOwnProperty.call(state, key)) return !!state[key];
-    if (PASSED.includes(key)) return true;
-    const ev = EV[key];
-    return !!(ev && Number.isFinite(ev.end) && Date.now() >= ev.end);
-  }
-
-  /* ---------- Индикаторы на карточках: «идёт сейчас» и «пройдено» ---------- */
-  const chipEls = {};
-  const doneEls = {};
-  EVENTS.forEach(ev => {
-    const btn = document.querySelector(`[data-check="${ev.key}"]`);
-    const meta = btn && btn.closest('.olymp').querySelector('.o-meta');
-    if (!meta) return;
-    if (!ev.deadline) {
-      const s = document.createElement('span');
-      s.className = 'live-now';
-      s.hidden = true;
-      s.innerHTML = '<span class="dot"></span>' + ev.chip;
-      meta.appendChild(s);
-      chipEls[ev.key] = s;
-    }
-    const d = document.createElement('span');
-    d.className = 'done-now';
-    d.hidden = true;
-    d.textContent = 'пройдено ✓';
-    meta.appendChild(d);
-    doneEls[ev.key] = d;
-  });
-
-  /* ---------- Пилюля в шапке ---------- */
-  const pill = document.getElementById('livePill');
-  const cdLabel = document.getElementById('cdLabel');
-  const cdTime = document.getElementById('cdTime');
-  const cdAlso = document.getElementById('cdAlso');
-
-  /* пишем в DOM только при реальном изменении — тик ведь каждую секунду */
-  const setText = (el, txt) => { if (el.textContent !== txt) el.textContent = txt; };
-
-  function fmt(ms) {
-    if (ms < 1000) return 'меньше секунды';
-    const s = Math.floor(ms / 1000) % 60;
-    if (ms < 60000) return `${s} сек`;
-    const d = Math.floor(ms / 86400000);
-    const h = Math.floor(ms / 3600000) % 24;
-    const m = Math.floor(ms / 60000) % 60;
-    const p = [];
-    if (d > 0) p.push(`${d} дн`);
-    if (d > 0 || h > 0) p.push(`${h} ч`);
-    p.push(`${m} мин`);
-    p.push(`${String(s).padStart(2, '0')} сек`);   // 2 цифры — ширина не прыгает
-    return p.join(' ');
-  }
-
-  /* Выбор ближайшего КРИТИЧЕСКОГО момента:
-     будущее начало или дедлайн → цель = start/end; событие идёт → цель = его конец;
-     прошедшие и отмеченные галочкой пропускаются. Побеждает самый ранний момент. */
-  function candidates(now) {
-    const list = [];
-    for (const ev of EVENTS) {
-      if (isOn(ev.key)) continue;
-      if (ev.deadline) {
-        if (now < ev.end) list.push({ ev, mode: 'deadline', at: ev.end });
-        continue;
-      }
-      if (now < ev.start) list.push({ ev, mode: 'before', at: ev.start });
-      else if (now < ev.end) list.push({ ev, mode: 'live', at: ev.end });
-    }
-    list.sort((a, b) => a.at - b.at || ((a.mode === 'live') - (b.mode === 'live')));
-    return list;
-  }
-
-  function render() {
-    const now = Date.now();
-    const list = candidates(now);
-
-    /* бейджи на карточках */
-    EVENTS.forEach(ev => {
-      const el = chipEls[ev.key];
-      if (!el) return;
-      const show = !isOn(ev.key) && ev.start <= now && now < ev.end;
-      if (el.hidden !== !show) el.hidden = !show;
-    });
-
-    const primary = list[0];
-
-    /* параллельно открытые окна, кроме того, что уже в пилюле */
-    const also = list.filter(c => c.mode === 'live' && c !== primary && !c.ev.deadline);
-    const showAlso = also.length > 0;
-    if (cdAlso.hidden !== !showAlso) cdAlso.hidden = !showAlso;
-    setText(cdAlso, showAlso ? 'Открыто сейчас: ' + also.map(c => c.ev.short).join(' · ') : '');
-
-    if (!primary) {
-      pill.classList.add('idle');
-      pill.classList.remove('soon');
-      const allDone = MAIN_KEYS.every(k => isOn(k));
-      pill.title = allDone ? 'Все этапы отмечены выполненными' : 'Будущих ключевых дат нет: всё прошло или отмечено';
-      setText(cdLabel, allDone ? 'Все этапы отмечены' : 'Ключевые даты сезона');
-      setText(cdTime, allDone ? `${MAIN_KEYS.length} из ${MAIN_KEYS.length} ✓` : 'всё закрыто ✓');
-      return;
-    }
-
-    pill.classList.remove('idle');
-    pill.classList.toggle('soon', primary.at - now < 86400000);  // меньше 24 часов — янтарная подсветка
-    const ev = primary.ev;
-    if (primary.mode === 'live') {
-      pill.title = ev.liveHint;
-      setText(cdLabel, ev.live);
-      setText(cdTime, ev.liveValue || ('ещё ' + fmt(primary.at - now)));
-    } else {
-      pill.title = ev.hint;
-      setText(cdLabel, ev.before);
-      setText(cdTime, fmt(primary.at - now));
-    }
-  }
-
-  /* Тик каждую секунду (ровно на границе секунды) + точно в моменты старта/конца событий.
-     В фоновой вкладке не тикаем; при возврате — мгновенный пересчёт. */
-  const BOUNDS = [...new Set(EVENTS.flatMap(e => [e.start, e.end]).filter(Number.isFinite))].sort((a, b) => a - b);
-  let timer = null;
-  function schedule() {
-    clearTimeout(timer);
-    if (document.hidden) return;
-    const now = Date.now();
-    const toSecond = 1000 - (now % 1000);
-    const b = BOUNDS.find(t => t > now);
-    const delay = Math.min(toSecond, b === undefined ? Infinity : b - now + 80);
-    timer = setTimeout(() => { render(); syncAuto(); schedule(); }, delay + 20);
-  }
-
-  /* ---------- Чекбоксы ---------- */
-  function paint(btn) {
-    const key = btn.dataset.check;
-    const on = isOn(key);
-    btn.classList.toggle('on', on);
-    btn.setAttribute('aria-checked', String(on));
-    if (MAIN_KEYS.includes(key)) {
-      const card = btn.closest('.olymp');
-      if (card) card.classList.toggle('done', on);
-      const d = doneEls[key];
-      if (d && d.hidden !== !on) d.hidden = !on;
-    }
-    const row = btn.closest('.subtask');
-    if (row) row.classList.toggle('done', on);
-  }
-
-  function updateProgress() {
-    const done = MAIN_KEYS.filter(k => isOn(k)).length;
-    label.textContent = `Выполнено: ${done} из ${MAIN_KEYS.length}`;
-    pct.textContent = `${Math.round(done / MAIN_KEYS.length * 100)}%`;
-    fill.style.width = `${done / MAIN_KEYS.length * 100}%`;
-  }
-
-  /* если окно этапа закрылось, пока страница открыта — гасим карточку без перезагрузки */
-  function syncAuto() {
-    let changed = false;
-    checks.forEach(btn => {
-      const on = isOn(btn.dataset.check);
-      if (btn.classList.contains('on') !== on) { paint(btn); changed = true; }
-    });
-    if (changed) updateProgress();
-  }
-
-  checks.forEach(btn => {
-    paint(btn);
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.check;
-      state[key] = !isOn(key);   // toggle от эффективного состояния, включая авто-отметки
-      paint(btn); save(); updateProgress(); render();
-    });
-  });
-
-  /* строка мини-чеклиста кликабельна целиком */
-  document.querySelectorAll('.subtask').forEach(row => {
-    row.addEventListener('click', e => {
-      if (e.target.closest('.check')) return;
-      const b = row.querySelector('.check');
-      if (b) b.click();
-    });
-  });
-
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    if (!confirm('Сбросить ручные отметки? Этапы, которые уже прошли, останутся отмеченными.')) return;
-    state = {};
-    save(); checks.forEach(paint); updateProgress(); render();
-  });
-
-  /* синхронизация отметок между вкладками */
-  window.addEventListener('storage', ev => {
-    if (ev.key !== STORE_KEY) return;
-    try { state = ev.newValue ? JSON.parse(ev.newValue) : {}; } catch (e) { state = {}; }
-    checks.forEach(paint); updateProgress(); render();
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { clearTimeout(timer); }
-    else { render(); syncAuto(); schedule(); }
-  });
-
-  updateProgress();
-  render();
-  schedule();
-})();
-</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,630 @@
+(() => {
+  'use strict';
+
+  const DATA = window.OLYMPIAD_DATA;
+  if (!DATA) return;
+
+  const DAY = 86400000;
+  const TZ = 5 * 3600000;
+  const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+
+  /* ---------- даты ---------- */
+  function parseDate(value, endOfDay) {
+    if (!value) return NaN;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return Date.parse(value + (endOfDay ? 'T23:59:59+05:00' : 'T00:00:00+05:00'));
+    }
+    return Date.parse(value);
+  }
+
+  function ufaParts(ts) {
+    const d = new Date(ts + TZ);
+    return {
+      y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(),
+      h: d.getUTCHours(), min: d.getUTCMinutes(), s: d.getUTCSeconds(), w: d.getUTCDay()
+    };
+  }
+
+  function sameDay(a, b) {
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+    const A = ufaParts(a), B = ufaParts(b);
+    return A.y === B.y && A.m === B.m && A.d === B.d;
+  }
+
+  function isMidnight(ts) {
+    if (!Number.isFinite(ts)) return false;
+    const p = ufaParts(ts);
+    return p.h === 0 && p.min === 0 && p.s === 0;
+  }
+
+  function fmtDay(ts) {
+    if (!Number.isFinite(ts)) return 'дата уточняется';
+    const p = ufaParts(ts);
+    return `${p.d} ${MONTHS[p.m]} ${p.y} (${WEEKDAYS[p.w]})`;
+  }
+
+  function fmtTime(ts) {
+    if (!Number.isFinite(ts)) return '';
+    const p = ufaParts(ts);
+    return `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`;
+  }
+
+  function fmtShort(ts) {
+    if (!Number.isFinite(ts)) return 'дата уточняется';
+    const p = ufaParts(ts);
+    return `${p.d} ${MONTHS_SHORT[p.m]}`;
+  }
+
+  function fmtShortRange(a, b) {
+    if (!Number.isFinite(a)) return 'дата уточняется';
+    if (!Number.isFinite(b) || sameDay(a, b)) return fmtShort(a);
+    const A = ufaParts(a), B = ufaParts(b);
+    if (A.y === B.y && A.m === B.m) return `${A.d}–${B.d} ${MONTHS_SHORT[A.m]}`;
+    if (A.y === B.y) return `${A.d} ${MONTHS_SHORT[A.m]} – ${B.d} ${MONTHS_SHORT[B.m]}`;
+    return `${A.d} ${MONTHS_SHORT[A.m]} ${A.y} – ${B.d} ${MONTHS_SHORT[B.m]} ${B.y}`;
+  }
+
+  function fmtRange(a, b) {
+    if (!Number.isFinite(a)) return 'дата уточняется';
+    if (!Number.isFinite(b) || sameDay(a, b)) return fmtDay(a);
+    const A = ufaParts(a), B = ufaParts(b);
+    if (A.y === B.y && A.m === B.m) return `${A.d} – ${B.d} ${MONTHS[A.m]} ${A.y}`;
+    if (A.y === B.y) return `${A.d} ${MONTHS[A.m]} – ${B.d} ${MONTHS[B.m]} ${A.y}`;
+    return `${A.d} ${MONTHS[A.m]} ${A.y} – ${B.d} ${MONTHS[B.m]} ${B.y}`;
+  }
+
+  /* Конец «по 7 декабря включительно» хранится как 8 декабря 00:00. */
+  function displayEnd(ev) {
+    const end = parseDate(ev.end, true);
+    if (!Number.isFinite(end)) return NaN;
+    const start = parseDate(ev.start);
+    if (isMidnight(end) && Number.isFinite(start) && end > start) return end - 1;
+    return end;
+  }
+
+  function dateText(ev) {
+    if (ev.deadline) {
+      const end = parseDate(ev.end, true);
+      return `До ${fmtDay(end)}, ${fmtTime(end)}${ev.dateNote ? ' · ' + ev.dateNote : ''}`;
+    }
+    const start = parseDate(ev.start);
+    const end = displayEnd(ev);
+    let text;
+    if (sameDay(start, end)) {
+      text = fmtDay(start);
+      const p = ufaParts(start);
+      if (!ev.allDay && (p.h !== 0 || p.min !== 0)) text += `, ${fmtTime(start)} – ${fmtTime(end)}`;
+    } else {
+      text = fmtRange(start, end);
+    }
+    if (ev.dateNote) text += ` · ${ev.dateNote}`;
+    return text;
+  }
+
+  function plural(n, one, few, many) {
+    const n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+    return many;
+  }
+
+  function leftText(ts) {
+    const diff = ts - Date.now();
+    if (!Number.isFinite(diff) || diff <= 0) return 'закрыто';
+    const days = Math.floor(diff / DAY);
+    if (days === 0) return 'сегодня';
+    if (days === 1) return 'завтра';
+    return `осталось ${days} ${plural(days, 'день', 'дня', 'дней')}`;
+  }
+
+  function fmtLeft(ms) {
+    if (ms < 1000) return 'меньше секунды';
+    const s = Math.floor(ms / 1000) % 60;
+    if (ms < 60000) return `${s} сек`;
+    const d = Math.floor(ms / DAY);
+    const h = Math.floor(ms / 3600000) % 24;
+    const m = Math.floor(ms / 60000) % 60;
+    const p = [];
+    if (d > 0) p.push(`${d} дн`);
+    if (d > 0 || h > 0) p.push(`${h} ч`);
+    p.push(`${m} мин`);
+    p.push(`${String(s).padStart(2, '0')} сек`);
+    return p.join(' ');
+  }
+
+  /* ---------- данные и состояние ---------- */
+  const byId = {};
+  DATA.events.forEach(ev => { byId[ev.id] = ev; });
+
+  const seriesById = {};
+  DATA.series.forEach(s => { seriesById[s.id] = s; });
+
+  const subById = {};
+  DATA.events.forEach(ev => {
+    (ev.subtasks || []).forEach(st => { subById[st.id] = { st, ev }; });
+  });
+
+  const STORE_KEY = 'stepan-olymp-tracker-2026-2027';
+  let manual = {};
+  try { manual = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { manual = {}; }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(manual)); } catch (e) {} }
+
+  function isSubDone(st) {
+    if (Object.prototype.hasOwnProperty.call(manual, st.id)) return !!manual[st.id];
+    return !!st.result;
+  }
+
+  function isDone(ev) {
+    if (Object.prototype.hasOwnProperty.call(manual, ev.id)) return !!manual[ev.id];
+    if (ev.result || (ev.results && ev.results.length)) return true;
+    if (ev.subtasks && ev.subtasks.length && ev.subtasks.every(isSubDone)) return true;
+    const end = parseDate(ev.end, true);
+    return Number.isFinite(end) && Date.now() >= end;
+  }
+
+  function eventLive(ev) {
+    const now = Date.now();
+    const start = parseDate(ev.start);
+    const end = parseDate(ev.end, true);
+    if (!Number.isFinite(end)) return false;
+    if (ev.deadline) return now < end;
+    return Number.isFinite(start) && now >= start && now < end;
+  }
+
+  function resultsOf(ev) {
+    if (ev.results && ev.results.length) return ev.results;
+    return ev.result ? [ev.result] : [];
+  }
+
+  function hasResult(ev) { return resultsOf(ev).length > 0; }
+
+  function effectiveOn(key) {
+    if (byId[key]) return isDone(byId[key]);
+    if (subById[key]) return isSubDone(subById[key].st);
+    return false;
+  }
+
+  function toggle(key) {
+    manual[key] = !effectiveOn(key);
+    save();
+    refresh();
+  }
+
+  /* ---------- разметка ---------- */
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  const ARROW = '<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>';
+  const ICON_DATE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>';
+  const ICON_NOTE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.1 2.9l2 2-7.6 7.6-2.7.7.7-2.7z"/><path d="M9.8 4.2l2 2"/></svg>';
+  const ICON_RESULT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9.5" r="3.75"/><path d="M5.6 2.5 7 5.8M10.4 2.5 9 5.8"/></svg>';
+
+  function badgeHtml(ev) {
+    if (!ev.badge) return '';
+    return `<span class="badge ${ev.badge.tone || 'blue'}">${esc(ev.badge.text)}</span>`;
+  }
+
+  function stageState(st) {
+    const linked = st.eventId ? byId[st.eventId] : null;
+    const start = parseDate(linked ? linked.start : st.start);
+    const rawEnd = parseDate(linked ? linked.end : st.end, true);
+    const end = Number.isFinite(rawEnd) ? rawEnd : (Number.isFinite(start) ? start + DAY : NaN);
+    const now = Date.now();
+    if (linked) {
+      if (isDone(linked)) return 'done';
+      if (eventLive(linked)) return 'live';
+    }
+    if (Number.isFinite(end) && now > end) return 'done';
+    if (Number.isFinite(start) && Number.isFinite(end) && now >= start && now <= end) return 'live';
+    return 'future';
+  }
+
+  function stagesHtml(ev) {
+    const series = ev.series ? seriesById[ev.series] : null;
+    if (!series || series.stages.length < 2) return '';
+    let nextMarked = false;
+    const items = series.stages.map(st => {
+      let state = stageState(st);
+      if (state === 'future' && !nextMarked) { state = 'next'; nextMarked = true; }
+      const linked = st.eventId ? byId[st.eventId] : null;
+      const start = parseDate(linked ? linked.start : st.start);
+      const end = linked ? displayEnd(linked) : parseDate(st.end, true);
+      let date = 'дата уточняется';
+      if (Number.isFinite(start)) {
+        date = Number.isFinite(end) && !sameDay(start, end) ? fmtShortRange(start, end) : fmtShort(start);
+      }
+      const current = st.eventId === ev.id ? ' current' : '';
+      return `<li class="stage ${state}${current}"><span class="stage-dot"></span><span class="stage-name">${esc(st.label)}</span><span class="stage-date">${date}</span></li>`;
+    });
+    return `<div class="stages" aria-label="Этапы: ${esc(series.name)}"><ol>${items.join('')}</ol></div>`;
+  }
+
+  function subtasksHtml(ev) {
+    if (!ev.subtasks || !ev.subtasks.length) return '';
+    const rows = ev.subtasks.map(st => {
+      const on = isSubDone(st);
+      return `<div class="subtask${on ? ' done' : ''}">
+        <button class="check check-sm${on ? ' on' : ''}" type="button" role="checkbox" aria-checked="${on}" data-check="${st.id}" aria-label="Отметить: ${esc(st.label)}">${ICON_CHECK}</button>
+        <div class="st-text">
+          <div class="st-label">${esc(st.label)}</div>
+          ${st.meta ? `<div class="st-meta">${esc(st.meta)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="subtasks">${rows}</div>`;
+  }
+
+  function resultTone(r) {
+    if (r.status === 'winner') return 'win';
+    if (r.status === 'prize') return 'prize';
+    if (r.status === 'failed') return 'fail';
+    return 'part';
+  }
+
+  function resultLine(r) {
+    const parts = [];
+    if (r.label) parts.push(r.label);
+    if (r.score != null) parts.push(`${r.score}${r.max != null ? '/' + r.max : ''} б.`);
+    if (r.place != null) parts.push(`${r.place} место${r.of ? ' из ' + r.of : ''}`);
+    return parts.join(' · ') || 'Участие';
+  }
+
+  function resultsHtml(ev) {
+    const list = resultsOf(ev);
+    if (list.length) {
+      const rows = list.map(r => {
+        const meta = [];
+        if (r.published) meta.push(esc(fmtDay(parseDate(r.published))));
+        if (r.url) meta.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">результаты</a>`);
+        return `<div class="result-row">
+          ${r.subject ? `<span class="result-subject">${esc(r.subject)}</span>` : ''}
+          <div class="result-title">${esc(resultLine(r))}</div>
+          ${r.comment ? `<div class="result-meta">${esc(r.comment)}</div>` : ''}
+          ${meta.length ? `<div class="result-meta">${meta.join(' · ')}</div>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="result ${resultTone(list[0])}">${ICON_RESULT}<div class="result-body">${rows}</div></div>`;
+    }
+    const end = parseDate(ev.end, true);
+    if (isDone(ev) && Number.isFinite(end) && Date.now() >= end) {
+      return `<div class="result">${ICON_RESULT}<div class="result-body">
+        <div class="result-title">Результат ожидается</div>
+        <div class="result-meta">Этап прошёл — результат пока не добавлен в data.js</div>
+      </div></div>`;
+    }
+    return '';
+  }
+
+  function noteHtml(ev) {
+    if (!ev.note) return '';
+    return `<div class="note">${ICON_NOTE}<div>
+      <div class="note-label">Заметка</div>
+      <p>${esc(ev.note).replace(/\n/g, '<br>')}</p>
+    </div></div>`;
+  }
+
+  function linksHtml(item) {
+    if (!item.links || !item.links.length) return '';
+    return item.links.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ${ARROW}</a>`).join('');
+  }
+
+  function footnoteText(ev, series) {
+    if (!series) return '';
+    const idx = series.stages.findIndex(s => s.eventId === ev.id);
+    if (idx === -1) return '';
+    const next = series.stages[idx + 1];
+    if (!next) return 'Финальный этап серии';
+    const start = parseDate(next.start);
+    if (!Number.isFinite(start)) return `Следующий этап: ${next.label} · дата уточняется`;
+    const end = parseDate(next.end, true);
+    const when = Number.isFinite(end) && !sameDay(start, end) ? fmtShortRange(start, end) : fmtShort(start);
+    return `Следующий этап: ${next.label} · ${when}`;
+  }
+
+  function cardHtml(ev) {
+    const series = ev.series ? seriesById[ev.series] : null;
+    const org = ev.org || (series && series.org) || '';
+    const done = isDone(ev);
+    const live = !done && eventLive(ev);
+    const liveLabel = ev.deadline ? 'окно открыто' : 'идёт сейчас';
+    return `<article class="card olymp${done ? ' done' : ''}" data-id="${ev.id}">
+      <div class="o-head">
+        <button class="check${done ? ' on' : ''}" type="button" role="checkbox" aria-checked="${done}" data-check="${ev.id}" aria-label="Отметить выполненным: ${esc(ev.title)}">${ICON_CHECK}</button>
+        <h3 class="o-title">${esc(ev.title)}</h3>
+        ${badgeHtml(ev)}
+      </div>
+      <div class="o-meta">
+        <span class="datechip">${ICON_DATE}${esc(dateText(ev))}</span>
+        ${org ? `<span class="org">${esc(org)}</span>` : ''}
+        ${live ? `<span class="live-now"><span class="dot"></span>${liveLabel}</span>` : ''}
+        ${done ? '<span class="done-now">пройдено ✓</span>' : ''}
+      </div>
+      ${stagesHtml(ev)}
+      <div class="o-desc">${(ev.desc || []).map(p => `<p>${p}</p>`).join('')}</div>
+      ${subtasksHtml(ev)}
+      ${resultsHtml(ev)}
+      ${noteHtml(ev)}
+      <div class="o-foot">
+        <p class="footnote">${esc(footnoteText(ev, series))}</p>
+        <div class="foot-links">${linksHtml(ev)}</div>
+      </div>
+    </article>`;
+  }
+
+  const els = {
+    activeCards: document.getElementById('activeCards'),
+    activeCount: document.getElementById('activeCount'),
+    archiveSection: document.getElementById('archiveSection'),
+    archiveCards: document.getElementById('archiveCards'),
+    archiveCount: document.getElementById('archiveCount'),
+    deadlineList: document.getElementById('deadlineList'),
+    heroStats: document.getElementById('heroStats'),
+    progressLabel: document.getElementById('progressLabel'),
+    progressPct: document.getElementById('progressPct'),
+    progressFill: document.getElementById('progressFill'),
+    progressTrack: document.getElementById('progressTrack'),
+    pill: document.getElementById('livePill'),
+    cdLabel: document.getElementById('cdLabel'),
+    cdTime: document.getElementById('cdTime'),
+    cdAlso: document.getElementById('cdAlso'),
+    resetBtn: document.getElementById('resetBtn'),
+    seasonLabel: document.getElementById('seasonLabel'),
+    updatedLabel: document.getElementById('updatedLabel')
+  };
+
+  function nextAt(ev) {
+    const now = Date.now();
+    const start = parseDate(ev.start);
+    const end = parseDate(ev.end, true);
+    if (ev.deadline) return end;
+    if (Number.isFinite(start) && now < start) return start;
+    return end;
+  }
+
+  function renderCards() {
+    const active = DATA.events.filter(ev => !isDone(ev)).sort((a, b) => nextAt(a) - nextAt(b));
+    const archive = DATA.events.filter(isDone).sort((a, b) => parseDate(b.end, true) - parseDate(a.end, true));
+
+    els.activeCards.innerHTML = active.length
+      ? active.map(cardHtml).join('')
+      : '<div class="card empty">Будущих олимпиад нет — всё отмечено.</div>';
+    els.activeCount.textContent = `${active.length} в работе`;
+
+    els.archiveCards.innerHTML = archive.map(cardHtml).join('');
+    els.archiveSection.hidden = archive.length === 0;
+    els.archiveCount.textContent = `${archive.length} ${plural(archive.length, 'этап', 'этапа', 'этапов')}`;
+    if (!archiveInit) {
+      archiveInit = true;
+      const details = els.archiveSection.querySelector('details');
+      if (details) details.open = archive.some(hasResult);
+    }
+  }
+
+  function deadlineTs(d) { return parseDate(d.deadline); }
+
+  function deadlineRank(d, now) {
+    const ts = deadlineTs(d);
+    if (Number.isFinite(ts) && ts > now) return 0;
+    if (!Number.isFinite(ts)) return 1;
+    return 2;
+  }
+
+  function deadlineHtml(d, now) {
+    const ts = deadlineTs(d);
+    const closed = Number.isFinite(ts) && now > ts;
+    const dateLabel = Number.isFinite(ts) ? `До ${fmtDay(ts)}` : d.dateLabel;
+    const chip = closed
+      ? '<span class="deadline-chip closed">закрыто</span>'
+      : Number.isFinite(ts)
+        ? `<span class="deadline-chip${ts - now < 7 * DAY ? ' soon' : ''}">${leftText(ts)}</span>`
+        : '';
+    return `<div class="r-row${closed ? ' closed' : ''}">
+      <div class="r-when">
+        <div class="r-date">${esc(dateLabel)}</div>
+        ${d.dateNote ? `<div class="r-note">${esc(d.dateNote)}</div>` : ''}
+        ${chip}
+      </div>
+      <div class="r-main">
+        <div class="r-name">${esc(d.title)}</div>
+        <div class="r-desc">${esc(d.desc)}</div>
+      </div>
+      <div class="r-links">${linksHtml(d)}</div>
+    </div>`;
+  }
+
+  function renderDeadlines() {
+    const now = Date.now();
+    const items = DATA.deadlines.slice().sort((a, b) => {
+      const ra = deadlineRank(a, now), rb = deadlineRank(b, now);
+      if (ra !== rb) return ra - rb;
+      const ta = deadlineTs(a), tb = deadlineTs(b);
+      if (ra === 0) return ta - tb;
+      if (ra === 2) return tb - ta;
+      return 0;
+    });
+    els.deadlineList.innerHTML = items.map(d => deadlineHtml(d, now)).join('');
+  }
+
+  function renderStats(now) {
+    const all = DATA.events.flatMap(resultsOf);
+    const wins = all.filter(r => r.status === 'winner').length;
+    const prizes = all.filter(r => r.status === 'prize').length;
+    const awaiting = DATA.events.filter(ev => {
+      const end = parseDate(ev.end, true);
+      return isDone(ev) && !hasResult(ev) && Number.isFinite(end) && now >= end;
+    }).length;
+    const chips = [];
+    if (wins) chips.push(`<span class="stat-chip win">${wins} ${plural(wins, 'победа', 'победы', 'побед')}</span>`);
+    if (prizes) chips.push(`<span class="stat-chip prize">${prizes} ${plural(prizes, 'призёр', 'призёра', 'призёров')}</span>`);
+    if (awaiting) chips.push(`<span class="stat-chip">${awaiting} ${plural(awaiting, 'ожидает', 'ожидают', 'ожидают')} результата</span>`);
+    els.heroStats.innerHTML = chips.join('');
+    els.heroStats.hidden = chips.length === 0;
+  }
+
+  function renderCandidates(now) {
+    const list = [];
+    DATA.events.forEach(ev => {
+      if (isDone(ev)) return;
+      const start = parseDate(ev.start);
+      const end = parseDate(ev.end, true);
+      if (!Number.isFinite(end)) return;
+      if (ev.deadline) {
+        if (now < end) list.push({ ev, mode: 'deadline', at: end });
+        return;
+      }
+      if (Number.isFinite(start) && now < start) list.push({ ev, mode: 'before', at: start });
+      else if (now < end) list.push({ ev, mode: 'live', at: end });
+    });
+    DATA.deadlines.forEach(d => {
+      const ts = parseDate(d.deadline);
+      if (Number.isFinite(ts) && now < ts) list.push({ deadline: d, mode: 'registration', at: ts });
+    });
+    list.sort((a, b) => a.at - b.at || ((a.mode === 'live') - (b.mode === 'live')));
+
+    const primary = list[0];
+    const also = list.filter(c => c !== primary && (c.mode === 'live' || c.mode === 'deadline'));
+    els.cdAlso.hidden = also.length === 0;
+    els.cdAlso.textContent = also.length
+      ? 'Открыто сейчас: ' + also.map(c => `${c.ev.short} — до ${fmtShort(displayEnd(c.ev))}`).join(' · ')
+      : '';
+
+    if (!primary) {
+      els.pill.classList.add('idle');
+      els.pill.classList.remove('soon');
+      const allDone = DATA.events.every(isDone);
+      els.pill.title = allDone ? 'Все этапы отмечены выполненными' : 'Будущих ключевых дат нет';
+      els.cdLabel.textContent = allDone ? 'Все этапы отмечены' : 'Ключевые даты сезона';
+      els.cdTime.textContent = allDone ? `${DATA.events.length} из ${DATA.events.length} ✓` : 'всё закрыто ✓';
+      return;
+    }
+
+    els.pill.classList.remove('idle');
+    els.pill.classList.toggle('soon', primary.at - now < DAY);
+
+    if (primary.mode === 'registration') {
+      els.cdLabel.textContent = `До регистрации · ${primary.deadline.short}`;
+      els.cdTime.textContent = fmtLeft(primary.at - now);
+      els.pill.title = `${primary.deadline.title} · до ${fmtDay(primary.at)}, ${fmtTime(primary.at)}`;
+    } else if (primary.mode === 'before') {
+      els.cdLabel.textContent = `До старта · ${primary.ev.short}`;
+      els.cdTime.textContent = fmtLeft(primary.at - now);
+      els.pill.title = `${primary.ev.title} · ${fmtDay(primary.at)}`;
+    } else if (primary.mode === 'live') {
+      els.cdLabel.textContent = `${primary.ev.short} — идёт`;
+      els.cdTime.textContent = `ещё ${fmtLeft(primary.at - now)}`;
+      els.pill.title = primary.ev.title;
+    } else {
+      els.cdLabel.textContent = `До дедлайна · ${primary.ev.short}`;
+      els.cdTime.textContent = fmtLeft(primary.at - now);
+      els.pill.title = primary.ev.title;
+    }
+  }
+
+  function renderHeader() {
+    const now = Date.now();
+    const total = DATA.events.length;
+    const done = DATA.events.filter(isDone).length;
+    const percent = Math.round(done / total * 100);
+    els.progressLabel.textContent = `Пройдено: ${done} из ${total}`;
+    els.progressPct.textContent = `${percent}%`;
+    els.progressFill.style.width = `${percent}%`;
+    els.progressTrack.setAttribute('aria-valuenow', String(percent));
+    renderCandidates(now);
+  }
+
+  function signature() {
+    return DATA.events.map(ev => `${ev.id}:${isDone(ev) ? 1 : 0}:${eventLive(ev) ? 1 : 0}`).join('|');
+  }
+
+  let lastSig = '';
+  let lastMinute = -1;
+  let archiveInit = false;
+
+  function refresh() {
+    renderCards();
+    renderDeadlines();
+    renderHeader();
+    renderStats(Date.now());
+    lastSig = signature();
+    lastMinute = Math.floor(Date.now() / 60000);
+  }
+
+  function tick() {
+    renderHeader();
+    const minute = Math.floor(Date.now() / 60000);
+    if (minute !== lastMinute) { lastMinute = minute; renderDeadlines(); }
+    const sig = signature();
+    if (sig !== lastSig) {
+      lastSig = sig;
+      renderCards();
+      renderStats(Date.now());
+    }
+  }
+
+  const BOUNDS = [];
+  DATA.events.forEach(ev => {
+    const s = parseDate(ev.start), e = parseDate(ev.end, true);
+    if (Number.isFinite(s)) BOUNDS.push(s);
+    if (Number.isFinite(e)) BOUNDS.push(e);
+  });
+  DATA.deadlines.forEach(d => {
+    const t = parseDate(d.deadline);
+    if (Number.isFinite(t)) BOUNDS.push(t);
+  });
+  BOUNDS.sort((a, b) => a - b);
+
+  let timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const now = Date.now();
+    const toSecond = 1000 - (now % 1000);
+    const nextBound = BOUNDS.find(t => t > now);
+    const delay = Math.min(toSecond, nextBound === undefined ? Infinity : nextBound - now + 80);
+    timer = setTimeout(() => { tick(); schedule(); }, delay + 20);
+  }
+
+  /* ---------- события ---------- */
+  document.addEventListener('click', e => {
+    const row = e.target.closest('.subtask');
+    if (row && !e.target.closest('.check')) {
+      const b = row.querySelector('[data-check]');
+      if (b) toggle(b.dataset.check);
+      return;
+    }
+    const btn = e.target.closest('[data-check]');
+    if (btn) {
+      e.preventDefault();
+      toggle(btn.dataset.check);
+    }
+  });
+
+  els.resetBtn.addEventListener('click', () => {
+    if (!confirm('Сбросить ручные отметки? Этапы, которые уже прошли, останутся отмеченными.')) return;
+    manual = {};
+    save();
+    refresh();
+  });
+
+  window.addEventListener('storage', ev => {
+    if (ev.key !== STORE_KEY) return;
+    try { manual = ev.newValue ? JSON.parse(ev.newValue) : {}; } catch (e) { manual = {}; }
+    refresh();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearTimeout(timer);
+    else { tick(); schedule(); }
+  });
+
+  /* ---------- старт ---------- */
+  document.title = `План олимпиад — Степан · Сезон ${DATA.season}`;
+  els.seasonLabel.textContent = DATA.season;
+  els.updatedLabel.textContent = fmtDay(parseDate(DATA.updated));
+  refresh();
+  schedule();
+})();
