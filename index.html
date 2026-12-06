@@ -178,15 +178,17 @@
   .subtask.done .st-label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
   .st-meta{font-size:12px;color:var(--muted);margin-top:1px}
 
-  /* архив */
-  .archive summary{list-style:none;cursor:pointer;user-select:none}
-  .archive summary::-webkit-details-marker{display:none}
-  .archive .section-head{margin-bottom:0}
-  .archive[open] .section-head{margin-bottom:12px}
-  .archive-hint{margin-left:auto;font-size:12px;color:var(--muted)}
-  .archive[open] .archive-hint{display:none}
-  .archive-chevron{width:16px;height:16px;color:var(--muted);transition:transform .25s var(--ease);flex:none}
-  .archive[open] .archive-chevron{transform:rotate(180deg)}
+  /* сворачиваемые разделы */
+  .section-collapse > summary{list-style:none;cursor:pointer;user-select:none}
+  .section-collapse > summary::-webkit-details-marker{display:none}
+  .section-collapse > summary::marker{content:''}
+  .section-collapse > summary.section-head{margin-bottom:0}
+  .section-collapse[open] > summary.section-head{margin-bottom:12px}
+  .section-hint{margin-left:auto;font-size:12px;color:var(--muted)}
+  .section-collapse[open] .section-hint{display:none}
+  .section-chevron{width:16px;height:16px;color:var(--muted);transition:transform .25s var(--ease);flex:none;margin-left:auto}
+  .section-hint + .section-chevron{margin-left:0}
+  .section-collapse[open] .section-chevron{transform:rotate(180deg)}
 
   /* резерв */
   .reserve{padding:4px 22px}
@@ -236,7 +238,7 @@
     .reserve{padding:2px 16px}
     .r-row{grid-template-columns:1fr;gap:8px;padding:14px 0}
     .r-links{flex-direction:row;flex-wrap:wrap;align-items:flex-start;margin-top:2px}
-    .archive-hint{display:none}
+    .section-hint{display:none}
     .stage{min-width:88px}
   }
   @media (max-width:420px){
@@ -304,36 +306,38 @@
   </header>
 
   <!-- ===== Активные олимпиады ===== -->
-  <section class="section">
-    <div class="section-head reveal" style="--i:1">
+  <details class="section section-collapse" open>
+    <summary class="section-head reveal" style="--i:1">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4.3 1.2 1.2L5.7 3"/><path d="M8.5 4.25H14"/><path d="m2 10.8 1.2 1.2 2.5-2.5"/><path d="M8.5 10.75H14"/></svg>
       <h2>Активные олимпиады</h2>
       <span class="count-chip" id="activeCount">…</span>
-    </div>
+      <span class="section-hint">развернуть</span>
+      <svg class="section-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </summary>
     <div class="cards" id="activeCards"></div>
-  </section>
+  </details>
 
   <!-- ===== Прошло и результаты ===== -->
-  <section class="section" id="archiveSection" hidden>
-    <details class="archive">
-      <summary class="section-head archive-summary reveal" style="--i:2">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11v9h-11z"/><path d="M2.5 7.5h11M6 2.5v2M10 2.5v2"/></svg>
-        <h2>Прошло и результаты</h2>
-        <span class="count-chip" id="archiveCount">0 этапов</span>
-        <span class="archive-hint">развернуть</span>
-        <svg class="archive-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-      </summary>
-      <div class="cards" id="archiveCards"></div>
-    </details>
-  </section>
+  <details class="section section-collapse" id="archiveSection" open hidden>
+    <summary class="section-head reveal" style="--i:2">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11v9h-11z"/><path d="M2.5 7.5h11M6 2.5v2M10 2.5v2"/></svg>
+      <h2>Прошло и результаты</h2>
+      <span class="count-chip" id="archiveCount">0 этапов</span>
+      <span class="section-hint">развернуть</span>
+      <svg class="section-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </summary>
+    <div class="cards" id="archiveCards"></div>
+  </details>
 
   <!-- ===== Резерв ===== -->
-  <section class="section">
-    <div class="section-head reveal" style="--i:3">
+  <details class="section section-collapse" open>
+    <summary class="section-head reveal" style="--i:3">
       <h2>Резерв: до какого числа открыта регистрация</h2>
-    </div>
+      <span class="section-hint">развернуть</span>
+      <svg class="section-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </summary>
     <div class="card reserve reveal" style="--i:4" id="deadlineList"></div>
-  </section>
+  </details>
 
   <footer class="foot reveal" style="--i:5">
     <span>Все даты — Уфа (UTC+5) · Обновлено <span id="updatedLabel">…</span> · Отметки — в этом браузере · Данные и заметки — в data.js</span>

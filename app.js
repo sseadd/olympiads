@@ -397,11 +397,6 @@
     els.archiveCards.innerHTML = archive.map(cardHtml).join('');
     els.archiveSection.hidden = archive.length === 0;
     els.archiveCount.textContent = `${archive.length} ${plural(archive.length, 'этап', 'этапа', 'этапов')}`;
-    if (!archiveInit) {
-      archiveInit = true;
-      const details = els.archiveSection.querySelector('details');
-      if (details) details.open = archive.some(hasResult);
-    }
   }
 
   function deadlineTs(d) { return parseDate(d.deadline); }
@@ -542,7 +537,6 @@
 
   let lastSig = '';
   let lastMinute = -1;
-  let archiveInit = false;
 
   function refresh() {
     renderCards();
