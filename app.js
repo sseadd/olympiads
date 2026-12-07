@@ -466,7 +466,8 @@
     const prizes = all.filter(r => r.status === 'prize').length;
     const awaiting = DATA.events.filter(ev => {
       const end = parseDate(ev.end, true);
-      return isDone(ev) && !hasResult(ev) && Number.isFinite(end) && now >= end;
+      const finished = ev.done === true || (Number.isFinite(end) && now >= end);
+      return isDone(ev) && !hasResult(ev) && finished;
     }).length;
     const chips = [];
     if (wins) chips.push(`<span class="stat-chip win">${wins} ${plural(wins, 'победа', 'победы', 'побед')}</span>`);
