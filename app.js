@@ -151,18 +151,28 @@
   try { manual = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { manual = {}; }
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(manual)); } catch (e) {} }
 
+  /* done: true / false в data.js перебивает всё остальное:
+     true — завершено у всех, false — принудительно в работе у всех.
+     Если поля нет, статус считается сам. */
   function isSubDone(st) {
+    if (st.done === true) return true;
+    if (st.done === false) return false;
     if (Object.prototype.hasOwnProperty.call(manual, st.id)) return !!manual[st.id];
     return !!st.result;
   }
 
   function isDone(ev) {
+    if (ev.done === true) return true;
+    if (ev.done === false) return false;
     if (Object.prototype.hasOwnProperty.call(manual, ev.id)) return !!manual[ev.id];
     if (ev.result || (ev.results && ev.results.length)) return true;
     if (ev.subtasks && ev.subtasks.length && ev.subtasks.every(isSubDone)) return true;
     const end = parseDate(ev.end, true);
     return Number.isFinite(end) && Date.now() >= end;
   }
+
+  /* Статус задан в data.js — галочку в браузере трогать нельзя. */
+  function isLocked(item) { return item.done === true || item.done === false; }
 
   function eventLive(ev) {
     const now = Date.now();
@@ -187,6 +197,8 @@
   }
 
   function toggle(key) {
+    if (byId[key] && isLocked(byId[key])) return;
+    if (subById[key] && isLocked(subById[key].st)) return;
     manual[key] = !effectiveOn(key);
     save();
     refresh();
@@ -216,8 +228,10 @@
     const now = Date.now();
     if (linked) {
       if (isDone(linked)) return 'done';
+      if (linked.done === false) return eventLive(linked) ? 'live' : 'future';
       if (eventLive(linked)) return 'live';
     }
+    if (st.done === true) return 'done';
     if (Number.isFinite(end) && now > end) return 'done';
     if (Number.isFinite(start) && Number.isFinite(end) && now >= start && now <= end) return 'live';
     return 'future';
@@ -247,8 +261,9 @@
     if (!ev.subtasks || !ev.subtasks.length) return '';
     const rows = ev.subtasks.map(st => {
       const on = isSubDone(st);
-      return `<div class="subtask${on ? ' done' : ''}">
-        <button class="check check-sm${on ? ' on' : ''}" type="button" role="checkbox" aria-checked="${on}" data-check="${st.id}" aria-label="Отметить: ${esc(st.label)}">${ICON_CHECK}</button>
+      const locked = isLocked(st);
+      return `<div class="subtask${on ? ' done' : ''}${locked ? ' locked' : ''}">
+        <button class="check check-sm${on ? ' on' : ''}" type="button" role="checkbox" aria-checked="${on}" data-check="${st.id}" aria-label="Отметить: ${esc(st.label)}"${locked ? ' disabled title="Статус задан в data.js"' : ''}>${ICON_CHECK}</button>
         <div class="st-text">
           <div class="st-label">${esc(st.label)}</div>
           ${st.meta ? `<div class="st-meta">${esc(st.meta)}</div>` : ''}
@@ -290,10 +305,10 @@
       return `<div class="result ${resultTone(list[0])}">${ICON_RESULT}<div class="result-body">${rows}</div></div>`;
     }
     const end = parseDate(ev.end, true);
-    if (isDone(ev) && Number.isFinite(end) && Date.now() >= end) {
+    if (isDone(ev) && (ev.done === true || (Number.isFinite(end) && Date.now() >= end))) {
       return `<div class="result">${ICON_RESULT}<div class="result-body">
         <div class="result-title">Результат ожидается</div>
-        <div class="result-meta">Этап прошёл — результат пока не добавлен в data.js</div>
+        <div class="result-meta">Этап отмечен завершённым — результат пока не добавлен в data.js</div>
       </div></div>`;
     }
     return '';
@@ -329,11 +344,12 @@
     const series = ev.series ? seriesById[ev.series] : null;
     const org = ev.org || (series && series.org) || '';
     const done = isDone(ev);
+    const locked = isLocked(ev);
     const live = !done && eventLive(ev);
     const liveLabel = ev.deadline ? 'окно открыто' : 'идёт сейчас';
     return `<article class="card olymp${done ? ' done' : ''}" data-id="${ev.id}">
       <div class="o-head">
-        <button class="check${done ? ' on' : ''}" type="button" role="checkbox" aria-checked="${done}" data-check="${ev.id}" aria-label="Отметить выполненным: ${esc(ev.title)}">${ICON_CHECK}</button>
+        <button class="check${done ? ' on' : ''}" type="button" role="checkbox" aria-checked="${done}" data-check="${ev.id}" aria-label="Отметить выполненным: ${esc(ev.title)}"${locked ? ' disabled title="Статус задан в data.js"' : ''}>${ICON_CHECK}</button>
         <h3 class="o-title">${esc(ev.title)}</h3>
         ${badgeHtml(ev)}
       </div>
