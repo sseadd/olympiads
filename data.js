@@ -197,6 +197,7 @@ window.OLYMPIAD_DATA = {
       id: 'gagarin-inf',
       series: 'gagarin-inf',
       stage: 0,
+      done: true,
       title: 'Кубок Гагарина — Информатика (школьный этап)',
       short: 'Гагарин · информатика',
       start: '2026-12-08T09:00:00+05:00',
