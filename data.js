@@ -45,7 +45,7 @@ window.OLYMPIAD_DATA = {
   season: '2026/2027',
   city: 'Уфа',
   tz: '+05:00',
-  updated: '2026-12-07',
+  updated: '2026-12-11',
 
   /* Серии связывают этапы одной олимпиады: школьный → муниципальный → республиканский.
      У этапа можно указать eventId — тогда его даты берутся из карточки события.
@@ -212,7 +212,17 @@ window.OLYMPIAD_DATA = {
       note: 'Прорешать сборники прошлых лет на сайте Кубка.',
       links: [
         { label: 'Материалы для подготовки', url: 'https://kubok-gagarina.ru/view.php?page=materials' }
-      ]
+      ],
+      result: {
+        status: 'winner',
+        label: 'Победитель',          
+        score: 48,                
+        max: 48,                  
+        place: 1,                
+        of: 5,                  
+        published: '2026-12-11', 
+        url: 'https://kubok-gagarina.ru/view.php?page=mem-cab'
+      }
     },
     {
       id: 'vsosh-ib',
