@@ -228,6 +228,7 @@ window.OLYMPIAD_DATA = {
       id: 'vsosh-ib',
       series: 'vsosh-ib',
       stage: 0,
+      done: true,
       title: 'ВсОШ (Муниципальный этап) — Информационная безопасность',
       short: 'ВсОШ по ИБ',
       start: '2026-12-11T09:00:00+05:00',
