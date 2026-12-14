@@ -76,11 +76,11 @@
 
   /* секции */
   .section{margin-top:30px}
-  .section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:nowrap}
   .section-head svg{width:16px;height:16px;color:var(--muted);flex:none}
   .section-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;min-width:0}
   .count-chip{font-size:11.5px;font-weight:500;color:var(--text2);background:var(--chip);border-radius:999px;padding:2px 9px;white-space:nowrap}
-  .cards{display:grid;gap:14px}
+  .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px} /* minmax(0,1fr): колонка не растягивается под длинный контент */
 
   /* карточка олимпиады */
   .olymp{padding:20px 22px}
@@ -260,6 +260,21 @@
     .live-label{font-size:11px}
     .live-time{font-size:13.5px}
     .o-head{column-gap:10px}
+  }
+  @media (max-width:480px){
+    .btn{white-space:normal;max-width:100%}
+    /* этапы: вместо обрезанной горизонтальной ленты — компактная сетка 2×N */
+    .stages{overflow-x:visible}
+    .stages ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;min-width:0}
+    .stage{display:grid;grid-template-columns:11px minmax(0,1fr);column-gap:9px;min-width:0;padding:0}
+    .stage::before{display:none}
+    .stage-dot{grid-column:1;grid-row:1 / span 2;margin-top:4px}
+    .stage-name{grid-column:2;grid-row:1;white-space:normal}
+    .stage-date{grid-column:2;grid-row:2;white-space:normal}
+  }
+  @media (max-width:340px){
+    .code{white-space:normal;overflow-wrap:anywhere}
+    .stage-name{font-size:11px}
   }
   /* тач: невидимо расширяем зону чекбокса до ~42px и укрупняем кнопки */
   @media (pointer:coarse){
