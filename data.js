@@ -260,6 +260,7 @@ window.OLYMPIAD_DATA = {
       id: 'gagarin-phys',
       series: 'gagarin-phys',
       stage: 0,
+      done: true,
       title: 'Кубок Гагарина — Физика (школьный этап)',
       short: 'Гагарин · физика',
       start: '2026-12-17T09:00:00+05:00',
