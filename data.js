@@ -45,7 +45,7 @@ window.OLYMPIAD_DATA = {
   season: '2026/2027',
   city: 'Уфа',
   tz: '+05:00',
-  updated: '2026-12-14',
+  updated: '2026-12-26',
 
   /* Серии связывают этапы одной олимпиады: школьный → муниципальный → республиканский.
      У этапа можно указать eventId — тогда его даты берутся из карточки события.
@@ -275,7 +275,17 @@ window.OLYMPIAD_DATA = {
       note: 'Повторить кинематику и электричество, разобрать задачи прошлых лет.',
       links: [
         { label: 'Материалы для подготовки', url: 'https://kubok-gagarina.ru/view.php?page=materials' }
-      ]
+      ],
+      result: {
+        status: 'winner',
+        label: 'Победитель',          
+        score: 51,                
+        max: 54,                  
+        place: 1,                
+        of: 2,                  
+        published: '2026-12-26', 
+        url: 'https://kubok-gagarina.ru/view.php?page=mem-cab'
+      }
     },
     {
       id: 'izumrud',
