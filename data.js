@@ -201,7 +201,17 @@ window.OLYMPIAD_DATA = {
       note: 'За 15 минут до старта проверить вход в All Cups и стабильный интернет.',
       links: [
         { label: 'Открыть All Cups', url: 'https://cups.online/' }
-      ]
+      ],
+      result: {
+        status: 'participant',
+        label: 'Участник',          
+        score: 56,                
+        max: 500,                  
+        place: 1004,                
+        of: 1134,                  
+        published: '2026-12-29', 
+        url: 'https://cups.online/ru/rounds/1921/leaderboard/'
+      }
     },
     {
       id: 'gagarin-inf',
