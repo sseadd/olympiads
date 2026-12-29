@@ -182,7 +182,17 @@ window.OLYMPIAD_DATA = {
       note: 'Проверить «Спам» на Gmail. Поддержка — @t_prod_bot.',
       links: [
         { label: 'Сайт и демоверсия', url: 'https://prodcontest.com/' }
-      ]
+      ],
+      result: {
+        status: 'prize',
+        label: 'Призёр',          
+        score: 91,                
+        max: 100,                  
+        place: 1394,                
+        of: 4126,                  
+        published: '2026-12-29', 
+        url: 'https://prodcontest.com/results/'
+      }
     },
     {
       id: 'technocup',
