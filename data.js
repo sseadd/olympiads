@@ -45,7 +45,7 @@ window.OLYMPIAD_DATA = {
   season: '2026/2027',
   city: 'Уфа',
   tz: '+05:00',
-  updated: '2026-12-26',
+  updated: '2026-12-30',
 
   /* Серии связывают этапы одной олимпиады: школьный → муниципальный → республиканский.
      У этапа можно указать eventId — тогда его даты берутся из карточки события.
@@ -274,7 +274,17 @@ window.OLYMPIAD_DATA = {
       note: 'Повторить Web (HTTP, cookies), Base64/Hex/XOR и стеганографию.',
       links: [
         { label: 'Онлайн-сборы Т-Поколения по ИБ', url: 'https://education.tbank.ru/school/generation/infosec/' }
-      ]
+      ],
+      result: {
+        status: 'winner',
+        label: 'Победитель',          
+        score: 137,                
+        max: 200,                  
+        place: 1,                
+        of: 40,                  
+        published: '2026-12-30', 
+        url: 'https://uts.sirius.online/'
+      }
     },
     {
       id: 'gagarin-phys',
