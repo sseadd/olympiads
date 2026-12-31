@@ -228,7 +228,8 @@ window.OLYMPIAD_DATA = {
         place: 1004,                
         of: 1134,                  
         published: '2026-12-29', 
-        url: 'https://cups.online/ru/rounds/1921/leaderboard/'
+        url: 'https://cups.online/ru/rounds/1921/leaderboard/',
+        comment: { image: 'bro_tebe_nado_trenit.jpg' }
       }
     },
     {
