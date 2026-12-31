@@ -302,14 +302,27 @@
     return { text, image, alt: c.alt != null ? String(c.alt) : '' };
   }
 
+  /* Картинки комментариев лежат в папке assets рядом с index.html.
+     В data.js можно писать просто имя файла или путь внутри assets. */
+  function commentImageSrc(value) {
+    const src = String(value == null ? '' : value).trim();
+    if (!src) return '';
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(src)) return src;
+    const clean = src.replace(/\\/g, '/').replace(/^(?:\.{1,2}\/|\/)+/, '');
+    if (!clean) return '';
+    if (/^assets\//i.test(clean)) return 'assets/' + clean.slice(7);
+    return 'assets/' + clean;
+  }
+
   function commentItemHtml(r, showSubject) {
     const c = commentOf(r);
     if (!c) return '';
+    const image = commentImageSrc(c.image);
     const alt = c.alt || (c.text ? 'Изображение к комментарию' : 'Изображение к результату');
     return `<div class="comment-item">
       ${showSubject && r.subject ? `<span class="comment-subject">${esc(r.subject)}</span>` : ''}
       ${c.text ? `<p class="comment-text">${esc(c.text)}</p>` : ''}
-      ${c.image ? `<figure class="comment-media"><img class="comment-img" src="${esc(c.image)}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>` : ''}
+      ${image ? `<figure class="comment-media"><img class="comment-img" src="${esc(image)}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>` : ''}
     </div>`;
   }
 
