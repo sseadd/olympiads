@@ -413,6 +413,7 @@
     els.archiveCards.innerHTML = archive.map(cardHtml).join('');
     els.archiveSection.hidden = archive.length === 0;
     els.archiveCount.textContent = `${archive.length} ${plural(archive.length, 'этап', 'этапа', 'этапов')}`;
+    syncNav();
   }
 
   function deadlineTs(d) { return parseDate(d.deadline); }
@@ -598,6 +599,175 @@
     const delay = Math.min(toSecond, nextBound === undefined ? Infinity : nextBound - now + 80);
     timer = setTimeout(() => { tick(); schedule(); }, delay + 20);
   }
+
+  /* ---------- навигация по разделам ---------- */
+  const mqMobile = window.matchMedia('(max-width: 720px)');
+  const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const NAV = [
+    { key: 'active', section: document.getElementById('activeSection') },
+    { key: 'archive', section: document.getElementById('archiveSection') },
+    { key: 'reserve', section: document.getElementById('reserveSection') }
+  ];
+  const bottomNav = document.getElementById('bottomNav');
+  const dotNav = document.getElementById('dotNav');
+  const bottomBtns = bottomNav ? Array.from(bottomNav.querySelectorAll('.bn-item')) : [];
+  const dotLinks = dotNav ? Array.from(dotNav.querySelectorAll('.dot-link')) : [];
+  let mobileView = '';
+  let desktopActive = '';
+
+  function navItem(key) {
+    const it = NAV.find(n => n.key === key);
+    return it && it.section && !it.section.hidden ? it : null;
+  }
+
+  function scrollToSection(sec) {
+    if (!sec) return;
+    const top = sec.getBoundingClientRect().top + window.scrollY - 14;
+    window.scrollTo({ top: Math.max(0, top), behavior: mqReduce.matches ? 'auto' : 'smooth' });
+  }
+
+  function applyMobileView(key, opts) {
+    opts = opts || {};
+    let item = navItem(key);
+    if (!item) { key = 'active'; item = navItem(key); }
+    if (!item) return;
+    const root = document.documentElement;
+    const changed = mobileView !== key || root.dataset.view !== key;
+    mobileView = key;
+    root.dataset.view = key;
+
+    if (opts.open && item.section && !item.section.open) item.section.open = true;
+
+    const visible = NAV.filter(n => n.section && !n.section.hidden);
+    const idx = Math.max(0, visible.findIndex(n => n.key === key));
+    if (bottomNav) {
+      if (!opts.animate) bottomNav.classList.add('is-instant');
+      bottomNav.style.setProperty('--count', String(visible.length));
+      bottomNav.style.setProperty('--idx', String(idx));
+      if (!opts.animate) {
+        void bottomNav.offsetWidth;
+        bottomNav.classList.remove('is-instant');
+      }
+    }
+    bottomBtns.forEach(b => {
+      if (b.dataset.tab === key) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+
+    if (opts.scroll && item.section) scrollToSection(item.section);
+
+    if (opts.animate && changed && item.section && !mqReduce.matches && item.section.animate) {
+      item.section.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  }
+
+  function applyDesktopActive(key) {
+    if (!navItem(key)) {
+      const first = NAV.find(n => n.section && !n.section.hidden);
+      key = first ? first.key : 'active';
+    }
+    if (key === desktopActive) return;
+    desktopActive = key;
+    dotLinks.forEach(a => {
+      const on = a.dataset.tab === key;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  function updateSpy() {
+    if (mqMobile.matches) return;
+    const items = NAV.filter(n => n.section && !n.section.hidden);
+    if (!items.length) return;
+    const probe = window.innerHeight * 0.36;
+    let key = items[0].key;
+    for (const it of items) {
+      if (it.section.getBoundingClientRect().top <= probe) key = it.key;
+    }
+    const doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) key = items[items.length - 1].key;
+    applyDesktopActive(key);
+  }
+
+  function keyFromHash() {
+    const id = (location.hash || '').replace(/^#/, '');
+    if (!id) return '';
+    const it = NAV.find(n => n.section && n.section.id === id);
+    return it && navItem(it.key) ? it.key : '';
+  }
+
+  function syncNav() {
+    if (!bottomNav || !dotNav) return;
+    NAV.forEach(it => {
+      if (!it.section) return;
+      const show = !it.section.hidden;
+      bottomBtns.forEach(b => { if (b.dataset.tab === it.key) b.hidden = !show; });
+      dotLinks.forEach(a => { if (a.dataset.tab === it.key) a.hidden = !show; });
+    });
+    bottomNav.hidden = false;
+    dotNav.hidden = false;
+
+    const root = document.documentElement;
+    if (mqMobile.matches) {
+      if (!root.dataset.view) {
+        const hashKey = keyFromHash();
+        applyMobileView(hashKey || 'active', { open: !!hashKey });
+      } else {
+        applyMobileView(mobileView, { animate: false });
+      }
+    } else {
+      if (root.dataset.view) delete root.dataset.view;
+      updateSpy();
+    }
+  }
+
+  function onBreakpoint() {
+    const root = document.documentElement;
+    if (mqMobile.matches) {
+      applyMobileView(desktopActive || keyFromHash() || 'active', { animate: false });
+    } else {
+      if (root.dataset.view) delete root.dataset.view;
+      desktopActive = '';
+      updateSpy();
+    }
+  }
+
+  if (mqMobile.addEventListener) mqMobile.addEventListener('change', onBreakpoint);
+  else if (mqMobile.addListener) mqMobile.addListener(onBreakpoint);
+
+  bottomBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.tab;
+      if (!navItem(key)) return;
+      const same = mobileView === key && document.documentElement.dataset.view === key;
+      applyMobileView(key, { animate: !same, scroll: true, open: true });
+    });
+  });
+
+  dotLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      if (mqMobile.matches) return;
+      const item = navItem(link.dataset.tab);
+      if (!item) { e.preventDefault(); return; }
+      e.preventDefault();
+      if (!item.section.open) item.section.open = true;
+      applyDesktopActive(item.key);
+      scrollToSection(item.section);
+    });
+  });
+
+  let spyRaf = 0;
+  function requestSpy() {
+    if (mqMobile.matches || spyRaf) return;
+    spyRaf = requestAnimationFrame(() => { spyRaf = 0; updateSpy(); });
+  }
+  window.addEventListener('scroll', requestSpy, { passive: true });
+  window.addEventListener('resize', requestSpy, { passive: true });
 
   /* ---------- события ---------- */
   document.addEventListener('click', e => {
