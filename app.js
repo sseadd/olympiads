@@ -213,6 +213,7 @@
   const ICON_DATE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.1 1.4"/></svg>';
   const ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="tick" d="m3.2 8.6 3.1 3.1 6.5-7.3"/></svg>';
   const ICON_RESULT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9.5" r="3.75"/><path d="M5.6 2.5 7 5.8M10.4 2.5 9 5.8"/></svg>';
+  const ICON_COMMENT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h7a2.25 2.25 0 0 1 2.25 2.25v3.5A2.25 2.25 0 0 1 11.5 10.5H8.2l-2.6 2.5v-2.5H4.5a2.25 2.25 0 0 1-2.25-2.25v-3.5A2.25 2.25 0 0 1 4.5 2.5Z"/><path d="M5.5 5.5h5M5.5 7.75h3.2"/></svg>';
 
   function badgeHtml(ev) {
     if (!ev.badge) return '';
@@ -287,6 +288,33 @@
     return parts.join(' · ') || 'Участие';
   }
 
+  function commentOf(r) {
+    const c = r && r.comment;
+    if (!c) return null;
+    if (typeof c === 'string') {
+      const text = c.trim();
+      return text ? { text, image: '', alt: '' } : null;
+    }
+    if (typeof c !== 'object') return null;
+    const text = c.text != null ? String(c.text).trim() : '';
+    const image = c.image != null ? String(c.image).trim() : '';
+    if (!text && !image) return null;
+    return { text, image, alt: c.alt != null ? String(c.alt) : '' };
+  }
+
+  function commentItemHtml(r, showSubject) {
+    const c = commentOf(r);
+    if (!c) return '';
+    const alt = c.alt || (c.text ? 'Изображение к комментарию' : 'Изображение к результату');
+    return `<div class="comment-item">
+      ${showSubject && r.subject ? `<span class="comment-subject">${esc(r.subject)}</span>` : ''}
+      ${c.text ? `<p class="comment-text">${esc(c.text)}</p>` : ''}
+      ${c.image ? `<figure class="comment-media"><img class="comment-img" src="${esc(c.image)}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>` : ''}
+    </div>`;
+  }
+
+  let commentSeq = 0;
+
   function resultsHtml(ev) {
     const list = resultsOf(ev);
     if (list.length) {
@@ -297,11 +325,29 @@
         return `<div class="result-row">
           ${r.subject ? `<span class="result-subject">${esc(r.subject)}</span>` : ''}
           <div class="result-title">${esc(resultLine(r))}</div>
-          ${r.comment ? `<div class="result-meta">${esc(r.comment)}</div>` : ''}
           ${meta.length ? `<div class="result-meta">${meta.join(' · ')}</div>` : ''}
         </div>`;
       }).join('');
-      return `<div class="result ${resultTone(list[0])}">${ICON_RESULT}<div class="result-body">${rows}</div></div>`;
+
+      const blockClass = `result ${resultTone(list[0])}`;
+      const comments = list.filter(r => commentOf(r));
+      if (!comments.length) {
+        return `<div class="${blockClass}">${ICON_RESULT}<div class="result-body">${rows}</div></div>`;
+      }
+
+      const cid = 'result-comment-' + (++commentSeq);
+      const items = comments.map(r => commentItemHtml(r, list.length > 1)).join('');
+      const label = comments.length > 1 ? 'Комментарии к результату' : 'Комментарий к результату';
+      return `<div class="result-block">
+        <div class="${blockClass}">
+          ${ICON_RESULT}
+          <div class="result-body">${rows}</div>
+          <button class="comment-toggle" type="button" data-comment-toggle aria-expanded="false" aria-controls="${cid}" aria-label="${label}" title="${label}">${ICON_COMMENT}</button>
+        </div>
+        <div class="comment-panel" id="${cid}" aria-hidden="true">
+          <div class="comment-panel-inner"><div class="comment-card">${items}</div></div>
+        </div>
+      </div>`;
     }
     const end = parseDate(ev.end, true);
     if (isDone(ev) && (ev.done === true || (Number.isFinite(end) && Date.now() >= end))) {
@@ -761,6 +807,16 @@
 
   /* ---------- события ---------- */
   document.addEventListener('click', e => {
+    const commentBtn = e.target.closest('[data-comment-toggle]');
+    if (commentBtn) {
+      const panel = document.getElementById(commentBtn.getAttribute('aria-controls'));
+      if (!panel) return;
+      const open = commentBtn.getAttribute('aria-expanded') !== 'true';
+      commentBtn.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('open', open);
+      panel.setAttribute('aria-hidden', String(!open));
+      return;
+    }
     const row = e.target.closest('.subtask');
     if (row && !e.target.closest('.check')) {
       const b = row.querySelector('[data-check]');
@@ -773,6 +829,22 @@
       toggle(btn.dataset.check);
     }
   });
+
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (!img || !img.classList || !img.classList.contains('comment-img')) return;
+    const media = img.closest('.comment-media');
+    if (media) media.hidden = true;
+    const item = img.closest('.comment-item');
+    if (item && !item.querySelector('.comment-text')) item.hidden = true;
+    const panel = img.closest('.comment-panel');
+    if (panel && !panel.querySelector('.comment-item:not([hidden])')) {
+      panel.hidden = true;
+      const block = panel.closest('.result-block');
+      const btn = block && block.querySelector('[data-comment-toggle]');
+      if (btn) btn.hidden = true;
+    }
+  }, true);
 
   els.resetBtn.addEventListener('click', () => {
     if (!confirm('Сбросить ручные отметки? Этапы, которые уже прошли, останутся отмеченными.')) return;
