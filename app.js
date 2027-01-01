@@ -146,6 +146,8 @@
     (ev.subtasks || []).forEach(st => { subById[st.id] = { st, ev }; });
   });
 
+  const CLEAN = /^(?:1|true|yes)$/i.test(new URLSearchParams(location.search).get('clean') || '');
+
   const STORE_KEY = 'stepan-olymp-tracker-2026-2027';
   let manual = {};
   try { manual = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { manual = {}; }
@@ -297,7 +299,7 @@
     }
     if (typeof c !== 'object') return null;
     const text = c.text != null ? String(c.text).trim() : '';
-    const image = c.image != null ? String(c.image).trim() : '';
+    const image = !CLEAN && c.image != null ? String(c.image).trim() : '';
     if (!text && !image) return null;
     return { text, image, alt: c.alt != null ? String(c.alt) : '' };
   }
@@ -570,7 +572,7 @@
     els.pill.classList.toggle('soon', primary.at - now < DAY);
 
     if (primary.mode === 'registration') {
-      els.cdLabel.textContent = `До регистрации · ${primary.deadline.short}`;
+      els.cdLabel.textContent = primary.deadline.cdLabel || `До регистрации · ${primary.deadline.short}`;
       els.cdTime.textContent = fmtLeft(primary.at - now);
       els.pill.title = `${primary.deadline.title} · до ${fmtDay(primary.at)}, ${fmtTime(primary.at)}`;
     } else if (primary.mode === 'before') {
