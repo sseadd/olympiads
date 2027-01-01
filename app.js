@@ -397,6 +397,8 @@
     const locked = isLocked(ev);
     const live = !done && eventLive(ev);
     const liveLabel = ev.deadline ? 'окно открыто' : 'идёт сейчас';
+    const foot = footnoteText(ev, series);
+    const noAdvance = ev.advance === false && !!foot;
     return `<article class="card olymp${done ? ' done' : ''}" data-id="${ev.id}">
       <div class="o-head">
         <button class="check${done ? ' on' : ''}" type="button" role="checkbox" aria-checked="${done}" data-check="${ev.id}" aria-label="Отметить выполненным: ${esc(ev.title)}"${locked ? ' disabled title="Статус задан в data.js"' : ''}>${ICON_CHECK}</button>
@@ -414,7 +416,7 @@
       ${subtasksHtml(ev)}
       ${resultsHtml(ev)}
       <div class="o-foot">
-        <p class="footnote">${esc(footnoteText(ev, series))}</p>
+        <p class="footnote${noAdvance ? ' no-advance' : ''}">${esc(foot)}${noAdvance ? '<span class="sr-only"> — не прохожу на следующий этап</span>' : ''}</p>
         <div class="foot-links">${linksHtml(ev)}</div>
       </div>
     </article>`;
